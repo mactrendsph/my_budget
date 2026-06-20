@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 Budget Tracker 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--border:#d8e8dc;--g1:#2d5a3d;--g2:#4a8c62;--g3:#7ab893;--gp:#c8e6d0;--gw:#edf5ef;--am:#c9822a;--amp:#fdf0e0;--rd:#c0392b;--rdp:#fdecea;--bl:#3a6ea8;--blp:#e8f0fb;--pu:#7c5cbf;--pup:#f0ecfc;--tx:#1c3428;--txm:#6b8f75;--txl:#9dbfa8;--sh:0 2px 12px rgba(45,90,61,.08);--shm:0 4px 24px rgba(45,90,61,.14);--r:14px;--rs:8px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;}
+.hdr{background:linear-gradient(135deg,var(--g1) 0%,#3d7a55 100%);padding:22px 32px 0;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.18);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-bottom:14px;}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-icon{font-size:26px;}
+.logo h1{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.3px;}
+.logo p{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px;}
+.vtoggle{display:flex;background:rgba(255,255,255,.15);border-radius:10px;padding:3px;gap:2px;}
+.vbtn{padding:7px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;background:transparent;color:rgba(255,255,255,.7);}
+.vbtn.active{background:#fff;color:var(--g1);}
+.mtabs{padding:0 32px;display:flex;gap:0;overflow-x:auto;border-top:1px solid rgba(255,255,255,.1);}
+.mtabs::-webkit-scrollbar{height:3px;}.mtabs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:2px;}
+.mtab{padding:11px 18px;border:none;background:transparent;color:rgba(255,255,255,.55);cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;}
+.mtab:hover{color:rgba(255,255,255,.9);}
+.mtab.active{color:#fff;border-bottom-color:var(--g3);font-weight:700;}
+.mtab.hasdata::after{content:'·';font-size:18px;margin-left:4px;vertical-align:middle;color:var(--g3);}
+.main{padding:24px 32px;max-width:1440px;margin:0 auto;}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px;}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);}
+.sc .clabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--txm);margin-bottom:8px;}
+.sc .cval{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1;}
+.sc .cval.pos{color:var(--g2);}.sc .cval.neg{color:var(--rd);}
+.sc .csub{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--txm);display:flex;align-items:center;gap:6px;}
+.cicon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;float:right;margin:-2px -2px 0 0;}
+.badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.bg{background:var(--gp);color:var(--g1);}.br{background:var(--rdp);color:var(--rd);}.ba{background:var(--amp);color:var(--am);}.bb{background:var(--blp);color:var(--bl);}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;}
+.ccrd{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--sh);border:1px solid var(--border);}
+.ccrd.fw{grid-column:1/-1;}
+.ctitle{font-size:14px;font-weight:700;margin-bottom:3px;}
+.csub2{font-size:12px;color:var(--txm);margin-bottom:16px;}
+.cwrap{position:relative;}
+.spgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px;}
+.spanel{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;}
+.sp-hdr{padding:11px 16px;display:flex;align-items:center;justify-content:space-between;}
+.sp-hdr-title{font-size:12px;font-weight:800;letter-spacing:.8px;color:#fff;text-transform:uppercase;}
+.sp-edit-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.sp-edit-btn:hover{background:rgba(255,255,255,.35);}
+.sp-save-btn{background:#fff;border:none;color:var(--g1);border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px;}
+.sp-cancel-btn{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;}
+.sptable{width:100%;border-collapse:collapse;font-size:12px;}
+.sptable th{text-align:left;padding:7px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txm);background:var(--gw);border-bottom:1px solid var(--border);}
+.sptable th.ra{text-align:right;}
+.sptable td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.sptable tr:last-child td{border-bottom:none;}
+.sptable tr:hover td{background:#f9fbf9;}
+.sc-name{font-weight:600;color:var(--tx);font-size:12px;}
+.sc-bud{text-align:right;color:var(--txm);}
+.sc-act{text-align:right;font-weight:700;}
+.sc-stat{text-align:right;font-size:11px;font-weight:700;white-space:nowrap;}
+.sp-foot{padding:9px 12px;background:var(--gw);border-top:2px solid var(--border);display:flex;justify-content:space-between;font-size:12px;font-weight:800;}
+.sp-add{width:100%;padding:8px;border:none;background:none;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;border-top:1px dashed var(--border);text-align:left;}
+.sp-add:hover{background:var(--gw);}
+.sc-input{width:100%;border:1px solid var(--border);border-radius:5px;padding:4px 7px;font-size:12px;background:var(--bg);color:var(--tx);outline:none;}
+.sc-input:focus{border-color:var(--g2);}
+.sc-input.name-inp{min-width:90px;}
+.sc-input.amt-inp{width:90px;text-align:right;}
+.del-sc{background:none;border:none;cursor:pointer;color:var(--txl);font-size:13px;padding:2px 4px;border-radius:4px;line-height:1;}
+.del-sc:hover{color:var(--rd);}
+.txsec{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;}
+.txhdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.txctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sbox{padding:8px 13px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--tx);background:var(--bg);outline:none;width:190px;transition:border-color .2s;}
+.sbox:focus{border-color:var(--g2);}
+.fsel{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--tx);background:var(--bg);outline:none;cursor:pointer;}
+.abtn{padding:8px 16px;background:var(--g1);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .2s;}
+.abtn:hover{background:var(--g2);}
+table.txt{width:100%;border-collapse:collapse;}
+table.txt th{text-align:left;padding:10px 15px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txm);background:var(--gw);border-bottom:1px solid var(--border);}
+table.txt td{padding:11px 15px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.txt tr:last-child td{border-bottom:none;}
+table.txt tr:hover td{background:#f9fbf9;}
+.td-desc{font-size:13px;font-weight:600;}.td-note{font-size:11px;color:var(--txm);margin-top:2px;}
+.td-date{font-size:12px;color:var(--txm);white-space:nowrap;}
+.td-amt{font-size:13px;font-weight:700;text-align:right;white-space:nowrap;}
+.td-amt.inc{color:var(--g2);}
+.cchip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.nodata{padding:44px;text-align:center;color:var(--txm);}
+.txpag{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.pinfo{font-size:12px;color:var(--txm);}
+.pbtns{display:flex;gap:5px;}
+.pbtn{padding:5px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px;cursor:pointer;background:var(--card);color:var(--tx);transition:all .2s;}
+.pbtn:hover:not(:disabled){background:var(--gw);border-color:var(--g3);}
+.pbtn:disabled{opacity:.35;cursor:default;}
+.pbtn.act{background:var(--g1);color:#fff;border-color:var(--g1);}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--txl);font-size:15px;padding:3px;border-radius:4px;transition:color .2s;}
+.delbtn:hover{color:var(--rd);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border-radius:var(--r);padding:26px;width:100%;max-width:480px;box-shadow:var(--shm);}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:18px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--txm);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 13px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .2s;font-family:inherit;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--g2);}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;}
+.bcnl{padding:9px 18px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer;font-size:13px;font-weight:600;}
+.bsav{padding:9px 22px;background:var(--g1);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;}
+.bsav:hover{background:var(--g2);}
+.plan-month-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.plan-title{font-size:18px;font-weight:800;}
+.plan-hint{font-size:12px;color:var(--txm);margin-bottom:20px;}
+.plan-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.plan-cat{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;}
+.plan-cat-hdr{padding:11px 16px;display:flex;align-items:center;gap:8px;}
+.plan-cat-hdr span{font-size:12px;font-weight:800;letter-spacing:.7px;color:#fff;text-transform:uppercase;}
+.plan-table{width:100%;border-collapse:collapse;font-size:12px;}
+.plan-table th{padding:7px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txm);background:var(--gw);border-bottom:1px solid var(--border);}
+.plan-table th:last-child{text-align:right;}
+.plan-table td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.plan-table tr:last-child td{border-bottom:none;}
+.plan-name-inp{width:100%;border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;background:var(--bg);color:var(--tx);outline:none;}
+.plan-name-inp:focus{border-color:var(--g2);}
+.plan-amt-inp{width:110px;border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;background:var(--bg);color:var(--tx);outline:none;text-align:right;}
+.plan-amt-inp:focus{border-color:var(--g2);}
+.plan-del{background:none;border:none;cursor:pointer;color:var(--txl);font-size:13px;padding:2px 5px;}
+.plan-del:hover{color:var(--rd);}
+.plan-add{width:100%;padding:8px;border:none;background:none;color:var(--g2);font-size:12px;font-weight:600;cursor:pointer;border-top:1px dashed var(--border);text-align:left;}
+.plan-add:hover{background:var(--gw);}
+.plan-foot{padding:10px 12px;background:var(--gw);border-top:2px solid var(--border);display:flex;justify-content:space-between;font-size:12px;font-weight:800;}
+.plan-save-row{margin-top:20px;display:flex;gap:10px;justify-content:flex-end;}
+.plan-save-btn{padding:10px 28px;background:var(--g1);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;}
+.plan-save-btn:hover{background:var(--g2);}
+.plan-reset-btn{padding:10px 18px;border:1px solid var(--border);background:var(--card);color:var(--tx);border-radius:8px;font-size:13px;cursor:pointer;}
+.saved-toast{position:fixed;bottom:24px;right:24px;background:var(--g1);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shm);z-index:2000;transform:translateY(80px);opacity:0;transition:all .3s;}
+.saved-toast.show{transform:translateY(0);opacity:1;}
+.ytd-ttl{font-size:12px;font-weight:700;color:var(--txm);margin-bottom:20px;letter-spacing:.5px;}
+.snap-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.snap-tbl th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txm);background:var(--gw);border-bottom:1px solid var(--border);}
+.snap-tbl th.ra{text-align:right;}
+.snap-tbl td{padding:10px 14px;border-bottom:1px solid var(--border);}
+.snap-tbl tr:hover td{background:var(--gw);}
+.snap-tbl td.ra{text-align:right;}
+.stitle{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;}
+@media(max-width:1100px){.spgrid,.plan-cats{grid-template-columns:1fr 1fr;}.sgrid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:800px){.main{padding:14px;}.sgrid,.crow{grid-template-columns:1fr 1fr;}.spgrid,.plan-cats{grid-template-columns:1fr;}.hdr{padding:16px 14px 0;}.mtabs{padding:0 14px;}}
+@media(max-width:520px){.sgrid{grid-template-columns:1fr 1fr;}.frow{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:var(--gp);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">
+      <div class="logo-icon">🌿</div>
+      <div><h1>My Budget Tracker</h1><p>Philippine Peso (&#8369;) &middot; 2026</p></div>
+    </div>
+    <div id="sync-status" style="display:flex;align-items:center;padding:4px 10px;background:rgba(255,255,255,.1);border-radius:8px"><span style="color:rgba(255,255,255,.5);font-size:11px;font-weight:600">☁️ Notion</span></div>
+<div class="vtoggle">
+      <button class="vbtn active" onclick="setView('monthly')">&#128197; Monthly</button>
+      <button class="vbtn" onclick="setView('ytd')">&#128202; YTD</button>
+      <button class="vbtn" onclick="setView('planner')">&#128203; Budget Plan</button>
+    </div>
+  </div>
+  <div class="mtabs" id="mtabs"></div>
+</div>
+<div class="main" id="main"></div>
+
+<div class="overlay" id="txModal">
+  <div class="modal">
+    <h3>&#10133; Add Transaction</h3>
+    <div class="frow">
+      <div class="fg"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="fg"><label>Amount (&#8369;)</label><input type="number" id="f-amt" placeholder="0.00" min="0" step="0.01"></div>
+    </div>
+    <div class="fg"><label>Description</label><input type="text" id="f-desc" placeholder="e.g. Grocery Run"></div>
+    <div class="frow">
+      <div class="fg"><label>Category</label>
+        <select id="f-cat">
+          <option>Income</option><option>Expenses</option><option>Bills &amp; Subscriptions</option>
+          <option>Debts</option><option>Savings</option><option>Investments</option>
+        </select>
+      </div>
+      <div class="fg"><label>Sub-category</label>
+        <select id="f-sub" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--tx);background:var(--bg);outline:none;cursor:pointer;"></select>
+      </div>
+    </div>
+    <div class="fg"><label>Note (optional)</label><textarea id="f-note" rows="2" placeholder="Add a note..."></textarea></div>
+    <div class="mbtns">
+      <button class="bcnl" onclick="closeTxModal()">Cancel</button>
+      <button class="bsav" onclick="saveTx()">Save</button>
+    </div>
+  </div>
+</div>
+<div class="saved-toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// TRANSACTION DATA  (Jan-May cleared; Jun active)
+// ═══════════════════════════════════════════════
+const RAW_TX = {
+"01-Jan":[],"02-Feb":[],"03-Mar":[],"04-Apr":[],"05-May":[],
+"06-JUN":[
+{"date":"2026-06-09","desc":"Salary","amount":34351.92,"category":"Income","subcategory":"1st cut-off Salary","note":""},
+{"date":"2026-06-09","desc":"Payrecon Renewal","amount":7000.0,"category":"Investments","subcategory":"Dropshipping Business","note":""},
+{"date":"2026-06-08","desc":"Coffee","amount":400.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-08","desc":"Jollibee Dinner Take-out","amount":436.0,"category":"Expenses","subcategory":"Food Delivery","note":""},
+{"date":"2026-06-09","desc":"Notion Subscription","amount":847.15,"category":"Bills & Subscriptions","subcategory":"Notion","note":""},
+{"date":"2026-06-09","desc":"Google Workspace","amount":476.51,"category":"Bills & Subscriptions","subcategory":"Google Workspace","note":""},
+{"date":"2026-06-09","desc":"Car Wash + tip","amount":800.0,"category":"Expenses","subcategory":"Car Maintenance","note":""},
+{"date":"2026-06-10","desc":"Claude AI","amount":1411.89,"category":"Bills & Subscriptions","subcategory":"ClaudeAI","note":""},
+{"date":"2026-06-09","desc":"Parking","amount":50.0,"category":"Expenses","subcategory":"Transportation Expense","note":""},
+{"date":"2026-06-09","desc":"Lunch: Altitude Cafe","amount":514.5,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-09","desc":"Fresh Produce Market","amount":876.0,"category":"Expenses","subcategory":"Groceries","note":""},
+{"date":"2026-06-09","desc":"Gasoline Expense","amount":2000.0,"category":"Expenses","subcategory":"Transportation Expense","note":""},
+{"date":"2026-06-10","desc":"Cafeteria Breakfast","amount":70.0,"category":"Expenses","subcategory":"Cafeteria","note":""},
+{"date":"2026-06-10","desc":"Mcdo BF","amount":190.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-10","desc":"Kapihan Ni Gunyong","amount":550.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-11","desc":"Lunch: Bulalo Capital","amount":750.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-11","desc":"SkyRanch Entrance & Rides","amount":500.0,"category":"Expenses","subcategory":"Entertainment & Recreation","note":""},
+{"date":"2026-06-11","desc":"SkyRanch Parking","amount":100.0,"category":"Expenses","subcategory":"Transportation Expense","note":""},
+{"date":"2026-06-11","desc":"Cafe Severino","amount":1000.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-11","desc":"Dinner: 7Eleven","amount":600.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-12","desc":"Mcdo Coffee","amount":177.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-12","desc":"Potluck BBQ","amount":3308.0,"category":"Expenses","subcategory":"Entertainment & Recreation","note":""},
+{"date":"2026-06-13","desc":"Extremely Espresso: Dinner with Nieces","amount":2183.3,"category":"Expenses","subcategory":"Giving","note":""},
+{"date":"2026-06-14","desc":"Offering","amount":1000.0,"category":"Expenses","subcategory":"Tithes","note":""},
+{"date":"2026-06-14","desc":"Lunch: Mcdo","amount":900.0,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-14","desc":"Dinner & Treat to Fam","amount":1450.0,"category":"Expenses","subcategory":"Giving","note":""},
+{"date":"2026-06-15","desc":"Breakfast: Mcdo with nanay","amount":208.05,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-15","desc":"Watson's Skin care","amount":1099.0,"category":"Expenses","subcategory":"Groceries","note":""},
+{"date":"2026-06-15","desc":"Extremely Espresso: Lunch with nanay","amount":940.18,"category":"Expenses","subcategory":"Eat-Out","note":""},
+{"date":"2026-06-15","desc":"Shell Gasoline","amount":1889.63,"category":"Expenses","subcategory":"Transportation Expense","note":""},
+{"date":"2026-06-15","desc":"Lalamove Fee + tip","amount":2700.0,"category":"Expenses","subcategory":"Miscellaneous","note":""},
+{"date":"2026-06-15","desc":"BOC Fees","amount":720.0,"category":"Expenses","subcategory":"Miscellaneous","note":""},
+{"date":"2026-06-16","desc":"KAKA Savings","amount":3000.0,"category":"Savings","subcategory":"Kaka Savings","note":""},
+{"date":"2026-06-16","desc":"KAKA Loan","amount":2600.0,"category":"Debts","subcategory":"Kaka Loan","note":""},
+{"date":"2026-06-16","desc":"Prime Video","amount":152.0,"category":"Bills & Subscriptions","subcategory":"Amazon Prime","note":""},
+{"date":"2026-06-16","desc":"Water","amount":300.0,"category":"Bills & Subscriptions","subcategory":"Water","note":""},
+{"date":"2026-06-16","desc":"Angel's Pizza Fam Treat","amount":1434.0,"category":"Expenses","subcategory":"Giving","note":""},
+{"date":"2026-06-14","desc":"Ampao from tita Estrell","amount":5000.0,"category":"Income","subcategory":"Others","note":""},
+{"date":"2026-06-16","desc":"Airbnb","amount":3289.05,"category":"Expenses","subcategory":"Giving","note":""},
+{"date":"2026-06-10","desc":"Personal Savings","amount":1000.0,"category":"Savings","subcategory":"Personal Savings","note":""},
+{"date":"2026-06-17","desc":"Dinner with Davion: Burger King","amount":652.0,"category":"Expenses","subcategory":"Food Delivery","note":""}
+],
+"07-Jul":[],"08-Aug":[],"09-Sep":[],"10-Oct":[],"11-Nov":[],"12-Dec":[]
+};
+
+// ═══════════════════════════════════════════════
+// DEFAULT SUBCATEGORY BUDGETS
+// ═══════════════════════════════════════════════
+const DEFAULT_SUBCAT = {
+"01-Jan":{
+  "Income":[{n:"1st cut-off Salary",b:38000},{n:"2nd cut-off Salary",b:36000},{n:"Others",b:4600}],
+  "Expenses":[{n:"Groceries",b:3000},{n:"Food Delivery",b:500},{n:"Eat-Out",b:1200},{n:"Entertainment & Recreation",b:2000},{n:"Transportation Expense",b:2000},{n:"Cafeteria",b:200},{n:"Clothes & Apparel",b:0},{n:"Home Improvement",b:0},{n:"Tithes",b:1000},{n:"Giving",b:1500},{n:"Bank Fees",b:0},{n:"Car Maintenance",b:500},{n:"Work Supplies",b:0},{n:"Miscellaneous",b:0}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:12000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:300},{n:"Electricity",b:1700},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:1500}],
+  "Savings":[{n:"Personal Savings",b:1000},{n:"Emergency Fund",b:1000},{n:"Kaka Savings",b:6000}],
+  "Investments":[{n:"Canva",b:300},{n:"Etsy",b:0}],
+  "Debts":[{n:"EW CC",b:40000},{n:"Atome Credit Card",b:1000},{n:"BPI Credit Card",b:1000}]
+},
+"02-Feb":{
+  "Income":[{n:"1st cut-off Salary",b:38000},{n:"2nd cut-off Salary",b:30000}],
+  "Expenses":[{n:"Groceries",b:6000},{n:"Eat-Out",b:1500},{n:"Entertainment & Recreation",b:1000},{n:"Transportation Expense",b:2000},{n:"Cafeteria",b:500},{n:"Home Improvement",b:1000},{n:"Tithes",b:1000},{n:"Giving",b:2000},{n:"Car Maintenance",b:500},{n:"Miscellaneous",b:1000}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:12000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:300},{n:"Electricity",b:1700},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:1500}],
+  "Savings":[{n:"Personal Savings",b:1000},{n:"Emergency Fund",b:1000},{n:"Kaka Savings",b:6000}],
+  "Investments":[{n:"Canva",b:300}],
+  "Debts":[{n:"EW CC",b:30000},{n:"Atome Credit Card",b:1000},{n:"BPI Credit Card",b:1000}]
+},
+"03-Mar":{
+  "Income":[{n:"1st cut-off Salary",b:30000},{n:"2nd cut-off Salary",b:30000}],
+  "Expenses":[{n:"Groceries",b:6000},{n:"Eat-Out",b:1500},{n:"Entertainment & Recreation",b:1000},{n:"Transportation Expense",b:2000},{n:"Cafeteria",b:500},{n:"Home Improvement",b:1000},{n:"Tithes",b:1000},{n:"Giving",b:2000},{n:"Car Maintenance",b:500},{n:"Miscellaneous",b:1000}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:12000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:300},{n:"Electricity",b:1700},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:1500}],
+  "Savings":[{n:"Personal Savings",b:1000},{n:"Emergency Fund",b:1000},{n:"Kaka Savings",b:6000}],
+  "Investments":[{n:"Canva",b:300}],
+  "Debts":[{n:"EW CC",b:30000},{n:"Atome Credit Card",b:1000},{n:"BPI Credit Card",b:1000}]
+},
+"04-Apr":{
+  "Income":[{n:"1st cut-off Salary",b:30000},{n:"2nd cut-off Salary",b:30000},{n:"Others",b:1000}],
+  "Expenses":[{n:"Groceries",b:7000},{n:"Food Delivery",b:1500},{n:"Eat-Out",b:1500},{n:"Entertainment & Recreation",b:1000},{n:"Transportation Expense",b:1000},{n:"Tithes",b:3000},{n:"Giving",b:2000},{n:"Car Maintenance",b:500},{n:"Miscellaneous",b:1000}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:12000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:300},{n:"Electricity",b:1700},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:773}],
+  "Savings":[{n:"Personal Savings",b:3000},{n:"Emergency Fund",b:2000},{n:"Kaka Savings",b:3000}],
+  "Investments":[{n:"Canva",b:300},{n:"Dropshipping Business",b:10000}],
+  "Debts":[{n:"BPI Credit Card",b:5000},{n:"Kaka Loan",b:2600}]
+},
+"05-May":{
+  "Income":[{n:"1st cut-off Salary",b:28000},{n:"2nd cut-off Salary",b:30000},{n:"Mactrendsph",b:5000},{n:"Others",b:1000}],
+  "Expenses":[{n:"Groceries",b:7000},{n:"Food Delivery",b:1500},{n:"Eat-Out",b:1500},{n:"Entertainment & Recreation",b:1000},{n:"Transportation Expense",b:1000},{n:"Tithes",b:6000},{n:"Giving",b:1000},{n:"Bank Fees",b:100},{n:"Car Maintenance",b:500},{n:"Miscellaneous",b:1000},{n:"Health & Wellness",b:2000}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:12000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:300},{n:"Electricity",b:3000},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:773},{n:"Amazon Prime",b:149},{n:"ClaudeAI",b:1200},{n:"Google Workspace",b:151},{n:"Notion",b:806}],
+  "Savings":[{n:"Personal Savings",b:3000},{n:"Emergency Fund",b:2000},{n:"Kaka Savings",b:3000}],
+  "Investments":[{n:"Canva",b:300},{n:"Dropshipping Business",b:10000}],
+  "Debts":[{n:"BPI Credit Card",b:5000},{n:"Kaka Loan",b:5200}]
+},
+"06-JUN":{
+  "Income":[{n:"1st cut-off Salary",b:32000},{n:"2nd cut-off Salary",b:50000},{n:"Others",b:0}],
+  "Expenses":[{n:"Groceries",b:7000},{n:"Food Delivery",b:1500},{n:"Eat-Out",b:1500},{n:"Entertainment & Recreation",b:4000},{n:"Transportation Expense",b:4000},{n:"Cafeteria",b:0},{n:"Tithes",b:6000},{n:"Giving",b:3000},{n:"Bank Fees",b:100},{n:"Car Maintenance",b:500},{n:"Miscellaneous",b:1000}],
+  "Bills & Subscriptions":[{n:"Car Amortization",b:18000},{n:"Internet Subscription - PLDT",b:1700},{n:"Water",b:500},{n:"Electricity",b:4500},{n:"Apple iCloud",b:179},{n:"Tatay's SSS",b:773},{n:"Amazon Prime",b:152},{n:"ClaudeAI",b:1400},{n:"Google Workspace",b:500},{n:"Notion",b:806},{n:"Canva",b:300}],
+  "Savings":[{n:"Personal Savings",b:3000},{n:"Emergency Fund",b:2000},{n:"Kaka Savings",b:3000}],
+  "Investments":[{n:"Dropshipping Business",b:8000},{n:"MP2 Pag-ibig",b:0}],
+  "Debts":[{n:"BPI Credit Card",b:5000},{n:"Kaka Loan",b:5200}]
+},
+"07-Jul":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]},
+"08-Aug":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]},
+"09-Sep":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]},
+"10-Oct":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]},
+"11-Nov":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]},
+"12-Dec":{"Income":[],"Expenses":[],"Bills & Subscriptions":[],"Savings":[],"Investments":[],"Debts":[]}
+};
+
+// ═══════════════════════════════════════════════
+// MONTH & CATEGORY CONFIG
+// ═══════════════════════════════════════════════
+const MONTHS = [
+  {key:"01-Jan",name:"January",num:1},{key:"02-Feb",name:"February",num:2},
+  {key:"03-Mar",name:"March",num:3},{key:"04-Apr",name:"April",num:4},
+  {key:"05-May",name:"May",num:5},{key:"06-JUN",name:"June",num:6},
+  {key:"07-Jul",name:"July",num:7},{key:"08-Aug",name:"August",num:8},
+  {key:"09-Sep",name:"September",num:9},{key:"10-Oct",name:"October",num:10},
+  {key:"11-Nov",name:"November",num:11},{key:"12-Dec",name:"December",num:12},
+];
+const MKEYS = MONTHS.map(m=>m.key);
+const MNAME = Object.fromEntries(MONTHS.map(m=>[m.key,m.name]));
+const CATS = ["Income","Expenses","Bills & Subscriptions","Savings","Investments","Debts"];
+const CCFG = {
+  "Income":               {color:"#2d7a4f",bg:"#edf5ef",icon:"💵",hdr:"#2d7a4f"},
+  "Expenses":             {color:"#c9822a",bg:"#fdf0e0",icon:"🛒",hdr:"#b5711f"},
+  "Bills & Subscriptions":{color:"#3a6ea8",bg:"#e8f0fb",icon:"📋",hdr:"#2f5d90"},
+  "Savings":              {color:"#2980b9",bg:"#e8f4ff",icon:"🏦",hdr:"#2471a3"},
+  "Investments":          {color:"#7c5cbf",bg:"#f0ecfc",icon:"📈",hdr:"#6a4daa"},
+  "Debts":                {color:"#c0392b",bg:"#fdecea",icon:"💳",hdr:"#a93226"},
+};
+
+// ═══════════════════════════════════════════════
+// NOTION SYNC CONFIG
+// ═══════════════════════════════════════════════
+const NOTION = {
+  proxyUrl: 'https://notion-proxy.mactrendsph.workers.dev',
+  dbId:     'c725f3d18aa24d72b5a694614bef7b50', // Transactions 2026
+  planDbId: 'a5fefb90498142d5ae24fbb44000db4f'  // Budget Plans 2026
+};
+let notionSynced = false;
+
+async function _notionFetch(path, method='GET', body=null) {
+  const url = `${NOTION.proxyUrl}/notion/${path}`;
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(`Notion API error: ${r.status}`);
+  return r.json();
+}
+
+async function notionLoadAll() {
+  let results = [], cursor = null;
+  do {
+    const body = { page_size: 100 };
+    if (cursor) body.start_cursor = cursor;
+    const data = await _notionFetch(`databases/${NOTION.dbId}/query`, 'POST', body);
+    results = [...results, ...data.results];
+    cursor = data.has_more ? data.next_cursor : null;
+  } while (cursor);
+  return results;
+}
+
+async function notionCreate(tx, monthKey) {
+  const page = await _notionFetch('pages', 'POST', {
+    parent: { database_id: NOTION.dbId },
+    properties: {
+      'Name':        { title: [{ text: { content: tx.desc || '' } }] },
+      'Date':        { date: { start: tx.date } },
+      'Amount':      { number: tx.amount },
+      'Category':    { select: { name: tx.category } },
+      'SubCategory': { rich_text: [{ text: { content: tx.subcategory || '' } }] },
+      'Note':        { rich_text: [{ text: { content: tx.note || '' } }] },
+      'Month':       { select: { name: monthKey } },
+      'Type':        { select: { name: tx.category === 'Income' ? 'income' : 'expense' } }
+    }
+  });
+  return page.id;
+}
+
+async function notionArchive(pageId) {
+  await _notionFetch(`pages/${pageId}`, 'PATCH', { archived: true });
+}
+
+async function notionLoadBudgetPlans() {
+  let results = [], cursor = null;
+  do {
+    const body = { page_size: 100 };
+    if (cursor) body.start_cursor = cursor;
+    const data = await _notionFetch(`databases/${NOTION.planDbId}/query`, 'POST', body);
+    results = [...results, ...data.results];
+    cursor = data.has_more ? data.next_cursor : null;
+  } while (cursor);
+  return results;
+}
+
+async function notionSaveBudgetPlan(key) {
+  // 1. Archive all existing plan entries for this month
+  const existing = await notionLoadBudgetPlans();
+  const toDelete = existing.filter(p => p.properties.Month?.select?.name === key);
+  await Promise.all(toDelete.map(p => notionArchive(p.id)));
+  // 2. Write current plan
+  const subs = customSubcat[key] || DEFAULT_SUBCAT[key] || {};
+  const pages = [];
+  for (const cat of CATS) {
+    const entries = subs[cat] || [];
+    for (const s of entries) {
+      if (!s.n) continue;
+      pages.push({
+        parent: { database_id: NOTION.planDbId },
+        properties: {
+          'Name':     { title: [{ text: { content: s.n } }] },
+          'Month':    { select: { name: key } },
+          'Category': { select: { name: cat } },
+          'Budget':   { number: s.b || 0 }
+        }
+      });
+    }
+  }
+  await Promise.all(pages.map(p => _notionFetch('pages', 'POST', p)));
+}
+
+async function loadFromNotion() {
+  setSyncStatus('syncing');
+  try {
+    // Load transactions
+    const pages = await notionLoadAll();
+    extraTx = {};
+    for (const page of pages) {
+      const p = page.properties;
+      const month = p.Month?.select?.name;
+      if (!month || !MKEYS.includes(month)) continue;
+      const tx = {
+        _nid: page.id,
+        date: p.Date?.date?.start || '',
+        desc: p.Name?.title?.[0]?.plain_text || '',
+        amount: p.Amount?.number || 0,
+        category: p.Category?.select?.name || 'Expenses',
+        subcategory: p.SubCategory?.rich_text?.[0]?.plain_text || '',
+        note: p.Note?.rich_text?.[0]?.plain_text || '',
+      };
+      if (!extraTx[month]) extraTx[month] = [];
+      extraTx[month].push(tx);
+    }
+    // Load budget plans (non-fatal — skipped if database not yet connected)
+    try {
+      const planPages = await notionLoadBudgetPlans();
+      if (planPages.length > 0) {
+        const planMap = {};
+        for (const page of planPages) {
+          const p = page.properties;
+          const month = p.Month?.select?.name;
+          const cat = p.Category?.select?.name;
+          const name = p.Name?.title?.[0]?.plain_text || '';
+          const budget = p.Budget?.number || 0;
+          if (!month || !cat || !name) continue;
+          if (!planMap[month]) planMap[month] = {};
+          if (!planMap[month][cat]) planMap[month][cat] = [];
+          planMap[month][cat].push({ n: name, b: budget });
+        }
+        for (const [month, cats] of Object.entries(planMap)) {
+          customSubcat[month] = cats;
+        }
+      }
+    } catch(planErr) {
+      console.warn('Budget plan sync skipped (connect Budget Plans 2026 in Notion):', planErr);
+    }
+    notionSynced = true;
+    setSyncStatus('ok');
+    render();
+  } catch (e) {
+    console.error('Notion sync failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+function setSyncStatus(state) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = {
+    syncing: ['🔄', 'Syncing…',             'rgba(255,255,255,.7)', 'rgba(255,255,255,.1)'],
+    ok:      ['☁️',  'Synced',               '#fff',                 'rgba(255,255,255,.2)'],
+    error:   ['⚠️',  'Offline – not saved',  '#ffd0d0',              'rgba(192,57,43,.4)']
+  };
+  const [icon, txt, color, bg] = map[state] || map.error;
+  el.style.background = bg;
+  el.innerHTML = `<span style="color:${color};font-size:11px;font-weight:600">${icon} ${txt}</span>`;
+}
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let view = 'monthly';
+let activeKey = '06-JUN';
+let txPage = 1, txFilter = 'All', txSubFilter = 'All', txSearch = '';
+const TX_PP = 15;
+let extraTx = {};
+let customSubcat = {};
+let charts = {};
+let modalKey = null;
+let editingPanels = new Set();
+
+// ═══════════════════════════════════════════════
+// DATA HELPERS
+// ═══════════════════════════════════════════════
+function getSubcats(key, cat) {
+  return (customSubcat[key]&&customSubcat[key][cat]) ? customSubcat[key][cat]
+    : JSON.parse(JSON.stringify((DEFAULT_SUBCAT[key]&&DEFAULT_SUBCAT[key][cat]) || []));
+}
+function getAllTx(key) {
+  return [...(RAW_TX[key]||[]),...(extraTx[key]||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+function computeActuals(key) {
+  const txns = getAllTx(key);
+  const res = {};
+  for (const cat of CATS) res[cat]={total:0,subs:{}};
+  for (const t of txns) {
+    if (!res[t.category]) continue;
+    res[t.category].total += t.amount;
+    const s = t.subcategory||'Other';
+    res[t.category].subs[s] = (res[t.category].subs[s]||0)+t.amount;
+  }
+  return res;
+}
+function computeBudgets(key) {
+  const res = {};
+  for (const cat of CATS) res[cat] = getSubcats(key,cat).reduce((s,x)=>s+(x.b||0),0);
+  return res;
+}
+function computeStartingBalance(key) {
+  const idx = MKEYS.indexOf(key);
+  if (idx<=0) return 0;
+  const prev = MKEYS[idx-1];
+  const pA = computeActuals(prev);
+  const pInc = pA['Income'].total;
+  const pOut = CATS.filter(c=>c!=='Income').reduce((s,c)=>s+pA[c].total,0);
+  return computeStartingBalance(prev)+pInc-pOut;
+}
+const fmt = n=>'&#8369;'+Math.abs(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const clamp = (v,a,b)=>Math.min(Math.max(v,a),b);
+const fdate = d=>{try{return new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});}catch{return d;}};
+
+// ═══════════════════════════════════════════════
+// VIEW / TAB CONTROL
+// ═══════════════════════════════════════════════
+function setView(v) {
+  view=v;
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('active',
+    (v==='monthly'&&b.textContent.includes('Monthly'))||(v==='ytd'&&b.textContent.includes('YTD'))||(v==='planner'&&b.textContent.includes('Budget Plan'))
+  ));
+  render();
+}
+function setMonth(k) {
+  activeKey=k; txPage=1; txFilter='All'; txSubFilter='All'; txSearch='';
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.toggle('active',t.dataset.k===k));
+  render();
+}
+function renderTabs() {
+  document.getElementById('mtabs').innerHTML = MONTHS.map(m=>{
+    const hasTx=(RAW_TX[m.key]||[]).length>0;
+    return `<button class="mtab${m.key===activeKey?' active':''}${hasTx?' hasdata':''}" data-k="${m.key}" onclick="setMonth('${m.key}')">${m.name}</button>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// SUMMARY CARDS
+// ═══════════════════════════════════════════════
+function renderCards(actuals, budgets, startBal) {
+  startBal = startBal||0;
+  const inc=actuals['Income'].total, incB=budgets['Income'];
+  const exp=actuals['Expenses'].total, expB=budgets['Expenses'];
+  const sav=actuals['Savings'].total, savB=budgets['Savings'];
+  const totalOut=CATS.filter(c=>c!=='Income').reduce((s,c)=>s+actuals[c].total,0);
+  const remaining=startBal+inc-totalOut;
+  const pInc=incB?Math.round(inc/incB*100):0;
+  const pExp=expB?Math.round(exp/expB*100):0;
+  const pSav=savB?Math.round(sav/savB*100):0;
+  return `<div class="sgrid">
+    <div class="card sc"><div class="cicon" style="background:#e8f0fb">🏁</div><div class="clabel">Starting Balance</div><div class="cval ${startBal>=0?'pos':'neg'}">${startBal<0?'-':''}${fmt(Math.abs(startBal))}</div><div class="csub">Carried from previous month</div></div>
+    <div class="card sc"><div class="cicon" style="background:#edf5ef">💵</div><div class="clabel">Total Income</div><div class="cval pos">${fmt(inc)}</div><div class="csub">Budget ${fmt(incB)}&nbsp;<span class="badge ${pInc>=90?'bg':'ba'}">${pInc}%</span></div></div>
+    <div class="card sc"><div class="cicon" style="background:#fdf0e0">💸</div><div class="clabel">Total Spend</div><div class="cval ${exp>expB&&expB?'neg':''}">${fmt(exp)}</div><div class="csub">Budget ${fmt(expB)}&nbsp;<span class="badge ${pExp>100?'br':pExp>80?'ba':'bg'}">${pExp}%</span></div></div>
+    <div class="card sc"><div class="cicon" style="background:#e8f4ff">🏦</div><div class="clabel">Total Saved</div><div class="cval pos">${fmt(sav)}</div><div class="csub">Budget ${fmt(savB)}&nbsp;<span class="badge bg">${pSav}%</span></div></div>
+    <div class="card sc" style="border:2px solid ${remaining>=0?'var(--g3)':'var(--rd)'}"><div class="cicon" style="background:${remaining>=0?'#edf5ef':'#fdecea'}">${remaining>=0?'💰':'⚠️'}</div><div class="clabel">Remaining Balance</div><div class="cval ${remaining>=0?'pos':'neg'}">${remaining<0?'-':''}${fmt(Math.abs(remaining))}</div><div class="csub">${remaining>=0?'✅ Available to spend':'❌ Over budget'}</div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// SUBCATEGORY PANELS
+// ═══════════════════════════════════════════════
+function renderSubcatPanels(key, actuals) {
+  const editCat = CATS.find(c=>editingPanels.has(key+'|'+c))||null;
+  return `<div class="spgrid">${CATS.map(cat=>renderOnePanel(key,cat,actuals,editCat===cat)).join('')}</div>`;
+}
+function renderOnePanel(key, cat, actuals, editing) {
+  const cfg=CCFG[cat];
+  const subs=getSubcats(key,cat);
+  const subActs=actuals[cat]&&actuals[cat].subs||{};
+  const names=[...new Set([...subs.map(s=>s.n),...Object.keys(subActs)])];
+  let totalB=0, totalA=0, rows='';
+  if (editing) {
+    names.forEach((name,i)=>{
+      const sub=subs.find(s=>s.n===name);
+      const actual=subActs[name]||0;
+      const bVal=sub?sub.b:0;
+      totalB+=bVal; totalA+=actual;
+      rows+=`<tr>
+        <td><input class="sc-input name-inp" id="sn-${key}-${cat}-${i}" value="${name}" placeholder="Sub-category"></td>
+        <td><input class="sc-input amt-inp" id="sb-${key}-${cat}-${i}" value="${bVal}" type="number" min="0" step="100"></td>
+        <td class="sc-act">${actual>0?fmt(actual):'—'}</td>
+        <td><button class="del-sc" onclick="delSubcatRow('${key}','${cat}','${name}')">&#10005;</button></td>
+      </tr>`;
+    });
+  } else {
+    names.forEach(name=>{
+      const sub=subs.find(s=>s.n===name);
+      const bVal=sub?sub.b:0;
+      const actual=subActs[name]||0;
+      totalB+=bVal; totalA+=actual;
+      const p=bVal>0?Math.round(actual/bVal*100):0;
+      const over=bVal>0&&actual>bVal;
+      const sIcon=bVal===0?'':over?'&#8593;':p>=90?'&#9679;':'&#8595;';
+      const sColor=over?'#c0392b':p>=90?'#2d7a4f':'#c9822a';
+      rows+=`<tr>
+        <td class="sc-name">${name}</td>
+        <td class="sc-bud">${bVal>0?fmt(bVal):'—'}</td>
+        <td class="sc-act" style="color:${actual>0?(over?'#c0392b':cfg.color):'var(--txl)'}">${actual>0?fmt(actual):'—'}</td>
+        <td class="sc-stat">${bVal>0?`<span style="color:${sColor}">${p}% ${sIcon}</span>`:''}</td>
+      </tr>`;
+    });
+  }
+  const editBtns = editing
+    ? `<button class="sp-save-btn" onclick="saveSubcatPanel('${key}','${cat}')">&#10003; Save</button><button class="sp-cancel-btn" onclick="cancelEditPanel('${key}','${cat}')">Cancel</button>`
+    : `<button class="sp-edit-btn" onclick="startEditPanel('${key}','${cat}')">&#9998; Edit</button>`;
+  const addBtn = editing?`<button class="sp-add" onclick="addSubcatRow('${key}','${cat}')">&#65291; Add sub-category</button>`:'';
+  const panelId=`panel-${key}-${cat.replace(/[^a-z0-9]/gi,'_')}`;
+  const bodyId=`sbody-${key}-${cat.replace(/[^a-z0-9]/gi,'_')}`;
+  return `<div class="spanel" id="${panelId}">
+    <div class="sp-hdr" style="background:${cfg.hdr}">
+      <span class="sp-hdr-title">${cfg.icon} ${cat}</span>
+      <div>${editBtns}</div>
+    </div>
+    <table class="sptable">
+      <thead><tr><th>Sub Category</th><th class="ra">Budget</th><th class="ra">Actual</th><th class="ra">${editing?'':'%'}</th></tr></thead>
+      <tbody id="${bodyId}">${rows}</tbody>
+    </table>
+    ${addBtn}
+    <div class="sp-foot"><span>TOTALS</span><span>${fmt(totalB)} / ${fmt(totalA)}</span></div>
+  </div>`;
+}
+function startEditPanel(key,cat){
+  if(!customSubcat[key])customSubcat[key]={};
+  customSubcat[key][cat]=JSON.parse(JSON.stringify(getSubcats(key,cat)));
+  editingPanels.add(key+'|'+cat); render();
+}
+function cancelEditPanel(key,cat){ editingPanels.delete(key+'|'+cat); render(); }
+function saveSubcatPanel(key,cat){
+  const bodyId=`sbody-${key}-${cat.replace(/[^a-z0-9]/gi,'_')}`;
+  const tbody=document.getElementById(bodyId);
+  if(!tbody)return;
+  const saved=[];
+  tbody.querySelectorAll('tr').forEach((_,i)=>{
+    const ni=document.getElementById(`sn-${key}-${cat}-${i}`);
+    const bi=document.getElementById(`sb-${key}-${cat}-${i}`);
+    if(ni&&bi){const n=ni.value.trim(),b=parseFloat(bi.value)||0;if(n)saved.push({n,b});}
+  });
+  if(!customSubcat[key])customSubcat[key]={};
+  customSubcat[key][cat]=saved;
+  editingPanels.delete(key+'|'+cat);
+  showToast('Budget saved!'); render();
+}
+function addSubcatRow(key,cat){
+  if(!customSubcat[key])customSubcat[key]={};
+  if(!customSubcat[key][cat])customSubcat[key][cat]=JSON.parse(JSON.stringify(getSubcats(key,cat)));
+  customSubcat[key][cat].push({n:'',b:0}); render();
+}
+function delSubcatRow(key,cat,name){
+  if(!customSubcat[key])customSubcat[key]={};
+  if(!customSubcat[key][cat])customSubcat[key][cat]=JSON.parse(JSON.stringify(getSubcats(key,cat)));
+  customSubcat[key][cat]=customSubcat[key][cat].filter(s=>s.n!==name); render();
+}
+
+// ═══════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════
+function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy();}catch{}});charts={};}
+function makeBarChart(id,actuals,budgets){
+  const cats=['Expenses','Bills & Subscriptions','Debts','Savings','Investments'];
+  const short=['Expenses','Bills','Debts','Savings','Invest'];
+  const buds=cats.map(c=>budgets[c]||0);
+  const acts=cats.map(c=>actuals[c].total||0);
+  const ctx=document.getElementById(id);if(!ctx)return;
+  charts[id]=new Chart(ctx,{type:'bar',data:{labels:short,datasets:[
+    {label:'Budget',data:buds,backgroundColor:'rgba(74,140,98,.25)',borderColor:'#4a8c62',borderWidth:2,borderRadius:6},
+    {label:'Actual',data:acts,backgroundColor:acts.map((a,i)=>a>buds[i]&&buds[i]?'rgba(192,57,43,.75)':'rgba(45,90,61,.75)'),borderRadius:6},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10}},tooltip:{callbacks:{label:c=>` ${c.raw.toLocaleString('en-PH',{style:'currency',currency:'PHP'})}`}}},scales:{y:{ticks:{callback:v=>'₱'+(v/1000).toFixed(0)+'K',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+}
+function makeDonut(id,actuals){
+  const cats=['Expenses','Bills & Subscriptions','Debts','Savings','Investments'];
+  const data=cats.map(c=>actuals[c].total||0);
+  const ctx=document.getElementById(id);if(!ctx)return;
+  charts[id]=new Chart(ctx,{type:'doughnut',data:{labels:cats,datasets:[{data,backgroundColor:['#c9822a','#3a6ea8','#c0392b','#2980b9','#7c5cbf'],borderWidth:3,borderColor:'#fff',hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:10}},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw.toLocaleString('en-PH',{style:'currency',currency:'PHP'})}`}}},cutout:'62%'}});
+}
+function makeTrend(id){
+  const labels=MONTHS.map(m=>m.name.slice(0,3));
+  const incomes=MKEYS.map(k=>computeActuals(k)['Income'].total);
+  const spends=MKEYS.map(k=>{const a=computeActuals(k);return['Expenses','Bills & Subscriptions','Debts'].reduce((s,c)=>s+a[c].total,0);});
+  const savs=MKEYS.map(k=>computeActuals(k)['Savings'].total);
+  const ctx=document.getElementById(id);if(!ctx)return;
+  charts[id]=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'Income',data:incomes,borderColor:'#2d7a4f',backgroundColor:'rgba(45,122,79,.07)',fill:true,tension:.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#2d7a4f'},
+    {label:'Total Spend',data:spends,borderColor:'#c9822a',backgroundColor:'rgba(201,130,42,.06)',fill:true,tension:.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#c9822a'},
+    {label:'Savings',data:savs,borderColor:'#2980b9',backgroundColor:'rgba(41,128,185,.06)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#2980b9'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10}}},scales:{y:{ticks:{callback:v=>'₱'+(v/1000).toFixed(0)+'K',font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+}
+
+// ═══════════════════════════════════════════════
+// TRANSACTIONS
+// ═══════════════════════════════════════════════
+function renderTx(txns,key){
+  const catFiltered=txFilter==='All'?txns:txns.filter(t=>t.category===txFilter);
+  const subOptions=['All',...new Set(catFiltered.map(t=>t.subcategory||'Other').sort())];
+  if(!subOptions.includes(txSubFilter))txSubFilter='All';
+  let filtered=txns.filter(t=>{
+    const mc=txFilter==='All'||t.category===txFilter;
+    const msc=txSubFilter==='All'||(t.subcategory||'Other')===txSubFilter;
+    const ms=!txSearch||(t.desc||'').toLowerCase().includes(txSearch.toLowerCase())||(t.subcategory||'').toLowerCase().includes(txSearch.toLowerCase());
+    return mc&&msc&&ms;
+  });
+  const total=filtered.length,pages=Math.max(1,Math.ceil(total/TX_PP));
+  txPage=clamp(txPage,1,pages);
+  const slice=filtered.slice((txPage-1)*TX_PP,txPage*TX_PP);
+  const keyArg=key?`'${key}'`:'null';
+  const rows=slice.length===0
+    ?`<tr><td colspan="5" class="nodata">No transactions yet 🌿</td></tr>`
+    :slice.map(t=>{
+        const cfg=CCFG[t.category]||{bg:'#eee',color:'#333',icon:''};
+        const isExtra=(extraTx[key]||[]).includes(t);
+        const delBtn=isExtra?`<button class="delbtn" onclick="delExtra(${keyArg},${(extraTx[key]||[]).indexOf(t)})">&#10005;</button>`:'';
+        return `<tr>
+          <td><div class="td-desc">${t.desc||''}</div>${t.note?`<div class="td-note">${t.note}</div>`:''}</td>
+          <td><div class="td-date">${fdate(t.date)}</div></td>
+          <td><span class="cchip" style="background:${cfg.bg};color:${cfg.color}">${cfg.icon} ${t.category}</span></td>
+          <td style="font-size:11px;color:var(--txm)">${t.subcategory||'—'}</td>
+          <td style="text-align:right"><div class="td-amt ${t.category==='Income'?'inc':''}">${t.category==='Income'?'+':'&#8722;'}${fmt(t.amount)}</div>${delBtn}</td>
+        </tr>`;
+      }).join('');
+  const pnums=[...new Set([1,Math.max(1,txPage-1),txPage,Math.min(pages,txPage+1),pages])].sort((a,b)=>a-b);
+  const pbtns=pnums.map((p,i,arr)=>{
+    const gap=i>0&&p-arr[i-1]>1?`<span style="padding:0 3px;color:var(--txm)">…</span>`:'';
+    return gap+`<button class="pbtn${p===txPage?' act':''}" onclick="txPage=${p};renderTxOnly(${keyArg})">${p}</button>`;
+  }).join('');
+  return `<div class="txsec">
+    <div class="txhdr">
+      <div class="stitle">Transactions <span class="badge bg">${total}</span></div>
+      <div class="txctrls">
+        <input class="sbox" placeholder="🔍 Search..." value="${txSearch}" oninput="txSearch=this.value;txPage=1;renderTxOnly(${keyArg})">
+        <select class="fsel" onchange="txFilter=this.value;txSubFilter='All';txPage=1;renderTxOnly(${keyArg})">
+          ${['All',...CATS].map(c=>`<option${c===txFilter?' selected':''}>${c}</option>`).join('')}
+        </select>
+        <select class="fsel" onchange="txSubFilter=this.value;txPage=1;renderTxOnly(${keyArg})">
+          ${subOptions.map(s=>`<option${s===txSubFilter?' selected':''}>${s}</option>`).join('')}
+        </select>
+        <button class="abtn" onclick="openTxModal(${keyArg})">&#65291; Add</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="txt">
+        <thead><tr><th>Description</th><th>Date</th><th>Category</th><th>Sub-category</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="txbody">${rows}</tbody>
+      </table>
+    </div>
+    <div class="txpag">
+      <span class="pinfo">Showing ${Math.min((txPage-1)*TX_PP+1,total)}–${Math.min(txPage*TX_PP,total)} of ${total}</span>
+      <div class="pbtns">
+        <button class="pbtn" onclick="txPage=Math.max(1,txPage-1);renderTxOnly(${keyArg})" ${txPage===1?'disabled':''}>&#8592; Prev</button>
+        ${pbtns}
+        <button class="pbtn" onclick="txPage=Math.min(${pages},txPage+1);renderTxOnly(${keyArg})" ${txPage===pages?'disabled':''}>Next &#8594;</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderTxOnly(key){
+  const txns=key?getAllTx(key):MKEYS.flatMap(k=>getAllTx(k)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('txWrapper').innerHTML=renderTx(txns,key);
+}
+
+// ═══════════════════════════════════════════════
+// MONTHLY VIEW
+// ═══════════════════════════════════════════════
+function renderMonthly(){
+  const key=activeKey;
+  const actuals=computeActuals(key);
+  const budgets=computeBudgets(key);
+  const startBal=computeStartingBalance(key);
+  const txns=getAllTx(key);
+  document.getElementById('main').innerHTML=`
+    ${renderCards(actuals,budgets,startBal)}
+    <div class="crow">
+      <div class="ccrd">
+        <div class="ctitle">Budget vs. Actual</div>
+        <div class="csub2">How spending compares to plan</div>
+        <div class="cwrap" style="height:220px"><canvas id="ch-bar"></canvas></div>
+      </div>
+      <div class="ccrd">
+        <div class="ctitle">Spending Mix</div>
+        <div class="csub2">Distribution of outflows</div>
+        <div class="cwrap" style="height:220px"><canvas id="ch-dnt"></canvas></div>
+      </div>
+    </div>
+    ${renderSubcatPanels(key,actuals)}
+    <div id="txWrapper">${renderTx(txns,key)}</div>
+  `;
+  destroyCharts();
+  setTimeout(()=>{makeBarChart('ch-bar',actuals,budgets);makeDonut('ch-dnt',actuals);},50);
+}
+
+// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// YTD VIEW
+// ═══════════════════════════════════════════════
+function renderYTD(){
+  const totA={};const totB={};
+  for(const cat of CATS){totA[cat]={total:0,subs:{}};totB[cat]=0;}
+  for(const k of MKEYS){
+    const a=computeActuals(k),b=computeBudgets(k);
+    for(const cat of CATS){
+      totA[cat].total+=a[cat].total;totB[cat]+=b[cat];
+      for(const[s,v] of Object.entries(a[cat].subs))totA[cat].subs[s]=(totA[cat].subs[s]||0)+v;
+    }
+  }
+  const allTxns=MKEYS.flatMap(k=>getAllTx(k)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('main').innerHTML=`
+    <div class="ytd-ttl">YEAR-TO-DATE OVERVIEW &middot; ${MKEYS.filter(k=>(RAW_TX[k]||[]).length>0||(extraTx[k]||[]).length>0).length} MONTHS WITH DATA</div>
+    ${renderCards(totA,totB,0)}
+    <div class="ccrd fw" style="margin-bottom:22px">
+      <div class="ctitle">Monthly Trend</div>
+      <div class="csub2">Income, spending and savings across all months</div>
+      <div class="cwrap" style="height:260px"><canvas id="ch-trend"></canvas></div>
+    </div>
+    <div class="crow" style="margin-bottom:22px">
+      <div class="ccrd">
+        <div class="ctitle">YTD Budget vs. Actual</div>
+        <div class="csub2">Cumulative across all months</div>
+        <div class="cwrap" style="height:220px"><canvas id="ch-bar-ytd"></canvas></div>
+      </div>
+      <div class="ccrd">
+        <div class="ctitle">YTD Spending Mix</div>
+        <div class="csub2">Where your money went</div>
+        <div class="cwrap" style="height:220px"><canvas id="ch-dnt-ytd"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:22px;overflow-x:auto">
+      <div class="stitle" style="margin-bottom:14px">&#128197; Month-by-Month Snapshot</div>
+      <table class="snap-tbl">
+        <thead><tr><th>Month</th><th class="ra">Start Bal</th><th class="ra">Income</th><th class="ra">Expenses</th><th class="ra">Bills</th><th class="ra">Debts</th><th class="ra">Savings</th><th class="ra">Remaining</th></tr></thead>
+        <tbody>${MKEYS.map(k=>{
+          const a=computeActuals(k);
+          const startBal=computeStartingBalance(k);
+          const out=CATS.filter(c=>c!=='Income').reduce((s,c)=>s+a[c].total,0);
+          const rem=startBal+a['Income'].total-out;
+          const hasTx=(RAW_TX[k]||[]).length+(extraTx[k]||[]).length>0;
+          return `<tr style="${!hasTx?'opacity:.45':''}">
+            <td style="font-weight:700">${MNAME[k]}${!hasTx?' <span style="font-size:10px;color:var(--txl)">(no data)</span>':''}</td>
+            <td class="ra" style="color:var(--bl);font-size:12px">${startBal!==0?fmt(startBal):'—'}</td>
+            <td class="ra" style="color:var(--g2);font-weight:600">${fmt(a['Income'].total)}</td>
+            <td class="ra">${fmt(a['Expenses'].total)}</td>
+            <td class="ra">${fmt(a['Bills & Subscriptions'].total)}</td>
+            <td class="ra">${fmt(a['Debts'].total)}</td>
+            <td class="ra" style="color:#2980b9">${fmt(a['Savings'].total)}</td>
+            <td class="ra" style="font-weight:800;color:${rem>=0?'var(--g2)':'var(--rd)'}">${rem>=0?'+':''}${fmt(rem)}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <div id="txWrapper">${renderTx(allTxns,null)}</div>
+  `;
+  destroyCharts();
+  setTimeout(()=>{makeTrend('ch-trend');makeBarChart('ch-bar-ytd',totA,totB);makeDonut('ch-dnt-ytd',totA);},50);
+}
+
+// ═══════════════════════════════════════════════
+// BUDGET PLANNER VIEW
+// ═══════════════════════════════════════════════
+function renderPlanner(){
+  const key=activeKey;
+  const actuals=computeActuals(key);
+  const hasTx=getAllTx(key).length>0;
+  const panels=CATS.map(cat=>{
+    const cfg=CCFG[cat];
+    const subs=getSubcats(key,cat);
+    const subActs=actuals[cat]&&actuals[cat].subs||{};
+    let totalB=0;
+    const rows=subs.map((s,i)=>{
+      totalB+=s.b||0;
+      const actual=subActs[s.n]||0;
+      return `<tr>
+        <td><input class="plan-name-inp" id="pn-${key}-${cat}-${i}" value="${s.n}" placeholder="Sub-category"></td>
+        <td style="text-align:right"><input class="plan-amt-inp" id="pb-${key}-${cat}-${i}" value="${s.b||0}" type="number" min="0" step="100"></td>
+        <td style="text-align:right;font-size:12px;color:${actual>0?cfg.color:'var(--txl)'};">${actual>0?fmt(actual):'—'}</td>
+        <td><button class="plan-del" onclick="planDelRow('${key}','${cat}',${i})">&#10005;</button></td>
+      </tr>`;
+    }).join('');
+    return `<div class="plan-cat">
+      <div class="plan-cat-hdr" style="background:${cfg.hdr}"><span>${cfg.icon} ${cat}</span></div>
+      <table class="plan-table">
+        <thead><tr><th>Sub Category</th><th style="text-align:right">Budget</th><th style="text-align:right">Actual</th><th></th></tr></thead>
+        <tbody id="ptbody-${key}-${cat.replace(/[^a-z0-9]/gi,'_')}">${rows}</tbody>
+      </table>
+      <button class="plan-add" onclick="planAddRow('${key}','${cat}')">&#65291; Add sub-category</button>
+      <div class="plan-foot"><span>TOTAL</span><span>${fmt(totalB)}</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('main').innerHTML=`
+    <div class="plan-month-hdr">
+      <div class="plan-title">&#128203; Budget Plan &mdash; ${MNAME[key]}</div>
+      <span class="badge ${hasTx?'bg':'bb'}">${hasTx?'Has Data':'Blank Month'}</span>
+    </div>
+    <p class="plan-hint">Set your planned budget for each sub-category. Click <strong>Save Plan</strong> to apply changes.</p>
+    <div class="plan-cats">${panels}</div>
+    <div class="plan-save-row">
+      <button class="plan-reset-btn" onclick="resetPlan('${key}')">&#8617; Reset to Default</button>
+      <button class="plan-save-btn" onclick="savePlan('${key}')">&#128190; Save Plan</button>
+    </div>
+  `;
+}
+function planAddRow(key,cat){
+  if(!customSubcat[key])customSubcat[key]={};
+  if(!customSubcat[key][cat])customSubcat[key][cat]=JSON.parse(JSON.stringify(getSubcats(key,cat)));
+  customSubcat[key][cat].push({n:'',b:0}); renderPlanner();
+}
+function planDelRow(key,cat,idx){
+  if(!customSubcat[key])customSubcat[key]={};
+  if(!customSubcat[key][cat])customSubcat[key][cat]=JSON.parse(JSON.stringify(getSubcats(key,cat)));
+  customSubcat[key][cat].splice(idx,1); renderPlanner();
+}
+function savePlan(key){
+  if(!customSubcat[key])customSubcat[key]={};
+  for(const cat of CATS){
+    const tbody=document.getElementById('ptbody-'+key+'-'+cat.replace(/[^a-z0-9]/gi,'_'));
+    if(!tbody)continue;
+    const saved=[];
+    tbody.querySelectorAll('tr').forEach((_,i)=>{
+      const ni=document.getElementById('pn-'+key+'-'+cat+'-'+i);
+      const bi=document.getElementById('pb-'+key+'-'+cat+'-'+i);
+      if(ni&&bi){const n=ni.value.trim(),b=parseFloat(bi.value)||0;if(n)saved.push({n,b});}
+    });
+    customSubcat[key][cat]=saved;
+  }
+  showToast('Plan saved for '+MNAME[key]+'!'); renderPlanner();
+  // Sync to Notion in background
+  if(NOTION.proxyUrl && !NOTION.proxyUrl.startsWith('https://YOUR-')) {
+    notionSaveBudgetPlan(key).catch(()=>showToast('⚠️ Plan saved locally — Notion sync failed'));
+  }
+}
+function resetPlan(key){
+  if(confirm('Reset to original budget data for '+MNAME[key]+'?')){
+    if(customSubcat[key])delete customSubcat[key];
+    showToast('Reset to defaults'); renderPlanner();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// TOAST / MODAL
+// ═══════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent='✅ '+msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function updateSubcatDropdown(){
+  const key=modalKey||activeKey;
+  const cat=document.getElementById('f-cat').value;
+  const subs=getSubcats(key,cat);
+  const sel=document.getElementById('f-sub');
+  const prev=sel.value;
+  sel.innerHTML=subs.map(s=>`<option value="${s.n}">${s.n}</option>`).join('')
+    +`<option value="Other">Other</option>`;
+  if([...sel.options].some(o=>o.value===prev))sel.value=prev;
+}
+function openTxModal(key){
+  modalKey=key;
+  const m=MONTHS.find(m=>m.key===key)||MONTHS[5];
+  const d=new Date();
+  document.getElementById('f-date').value='2026-'+String(m.num).padStart(2,'0')+'-'+(d.getDate()<29?String(d.getDate()).padStart(2,'0'):'15');
+  ['f-amt','f-desc','f-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='Expenses';
+  document.getElementById('f-cat').onchange=updateSubcatDropdown;
+  updateSubcatDropdown();
+  document.getElementById('txModal').classList.add('open');
+}
+function closeTxModal(){document.getElementById('txModal').classList.remove('open');}
+async function saveTx(){
+  const date=document.getElementById('f-date').value;
+  const amount=parseFloat(document.getElementById('f-amt').value);
+  const desc=document.getElementById('f-desc').value.trim();
+  const cat=document.getElementById('f-cat').value;
+  const sub=document.getElementById('f-sub').value.trim();
+  const note=document.getElementById('f-note').value.trim();
+  if(!date||!amount||!desc){alert('Date, amount and description are required.');return;}
+  const targetKey=modalKey||activeKey;
+  if(!extraTx[targetKey])extraTx[targetKey]=[];
+  const tx={date,desc,amount,category:cat,subcategory:sub,note};
+  // Optimistically add to UI
+  extraTx[targetKey].push(tx);
+  closeTxModal(); render();
+  // Sync to Notion in background
+  try {
+    const nid = await notionCreate(tx, targetKey);
+    tx._nid = nid;
+    showToast('Transaction saved & synced ☁️');
+  } catch(e) {
+    showToast('⚠️ Saved locally — Notion sync failed');
+    setSyncStatus('error');
+  }
+}
+async function delExtra(key,idx){
+  if(!key||!extraTx[key])return;
+  const tx=extraTx[key][idx];
+  extraTx[key].splice(idx,1); render();
+  if(tx&&tx._nid){
+    try { await notionArchive(tx._nid); }
+    catch(e){ showToast('⚠️ Deleted locally — Notion sync failed'); setSyncStatus('error'); }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// MAIN RENDER
+// ═══════════════════════════════════════════════
+function render(){
+  renderTabs();
+  destroyCharts();
+  if(view==='monthly') renderMonthly();
+  else if(view==='ytd') renderYTD();
+  else renderPlanner();
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  render(); // Show immediately with hardcoded data
+  if(NOTION.proxyUrl && !NOTION.proxyUrl.startsWith('https://YOUR-')) {
+    loadFromNotion(); // Load & merge Notion transactions in background
+  } else {
+    setSyncStatus('error');
+  }
+});
+</script>
+</body>
+</html>
